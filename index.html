@@ -1,0 +1,539 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bloc 5 — Reporting Client SEM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@400;500&family=DM+Sans:wght@300;400;500;700&display=swap');
+:root{--black:#111;--white:#fff;--g100:#f5f5f5;--g200:#ebebeb;--g300:#ddd;--g500:#888;--g700:#444;--text:#222;--border:#ddd;--navy:#1A1A2E;--input:#EBF4FF;--yellow:#FFFDE7;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'DM Sans',sans-serif;background:var(--g100);color:var(--text);}
+header{background:var(--black);padding:28px 32px 22px;}
+.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:#555;margin-bottom:8px;}
+header h1{font-family:'Syne',sans-serif;font-size:24px;font-weight:800;color:#fff;margin-bottom:4px;}
+header p{font-size:12px;color:#777;}
+nav.tabs{background:var(--navy);display:flex;overflow-x:auto;padding:0 24px;}
+nav.tabs button{background:none;border:none;color:#aaa;font-family:'DM Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;padding:14px 16px;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+nav.tabs button.active,nav.tabs button:hover{color:#fff;border-bottom-color:#fff;}
+.content{max-width:1100px;margin:0 auto;padding:24px 20px 80px;}
+.panel{display:none;}.panel.active{display:block;}
+.section{background:var(--white);border:1px solid var(--border);border-radius:4px;margin-bottom:16px;overflow:hidden;}
+.section-hdr{background:var(--navy);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;}
+.section-hdr h2{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;color:#fff;letter-spacing:.05em;}
+.section-body{padding:20px;}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;}
+@media(max-width:700px){.kpi-row{grid-template-columns:repeat(2,1fr);}}
+.kpi{background:var(--white);border:1px solid var(--border);border-radius:4px;padding:14px;text-align:center;}
+.kpi-label{font-size:9px;color:var(--g500);font-family:'DM Mono',monospace;text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px;}
+.kpi-val{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:var(--navy);}
+.kpi-sub{font-size:10px;color:var(--g500);margin-top:2px;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{background:var(--navy);color:#fff;font-size:11px;font-weight:700;padding:9px 12px;text-align:left;}
+td{padding:9px 12px;border-bottom:1px solid var(--g200);vertical-align:top;}
+tr:nth-child(even) td{background:var(--g100);}
+input,select,textarea{font-family:'DM Sans',sans-serif;font-size:12px;padding:6px 10px;border:1.5px solid var(--g300);border-radius:2px;background:var(--input);color:var(--navy);width:100%;}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--navy);}
+.form-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px;}
+@media(max-width:700px){.form-row{grid-template-columns:1fr;}}
+.form-group label{font-size:10px;font-family:'DM Mono',monospace;color:var(--g500);text-transform:uppercase;letter-spacing:.07em;display:block;margin-bottom:3px;}
+.btn{background:var(--black);color:#fff;border:none;padding:8px 16px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:700;cursor:pointer;border-radius:2px;margin-right:8px;}
+.btn:hover{background:#333;}.btn.sec{background:var(--g200);color:var(--text);}
+.btn.sec:hover{background:var(--g300);}
+.tag{display:inline-block;padding:2px 8px;border-radius:2px;font-size:10px;font-weight:700;font-family:'DM Mono',monospace;}
+.t-ok{background:#e8f5e9;color:#2e7d32;}.t-ko{background:#ffebee;color:#c62828;}
+.t-blue{background:var(--input);color:#003366;}.t-yellow{background:var(--yellow);color:#5d4037;}
+.t-gray{background:var(--g200);color:var(--g700);}
+.delta-pos{color:#2e7d32;font-weight:700;}.delta-neg{color:#c62828;font-weight:700;}
+.narr{font-size:12px;color:var(--g700);font-style:italic;border-left:3px solid var(--navy);padding-left:12px;margin:10px 0;}
+.section-divider{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:.1em;margin:16px 0 8px;border-bottom:1px solid var(--g200);padding-bottom:6px;}
+.insight-card{background:var(--g100);border:1px solid var(--g300);border-radius:3px;padding:12px;margin-bottom:8px;display:flex;gap:12px;}
+.insight-icon{font-size:20px;flex-shrink:0;}
+.insight-body strong{font-size:12px;display:block;margin-bottom:3px;}
+.insight-body p{font-size:11px;color:var(--g700);}
+.print-report{display:none;}
+@media print{
+  body{background:white;font-size:11pt;}
+  header,nav,.btn{display:none;}
+  .panel{display:block!important;}
+  .print-report{display:block;}
+  .kpi{border:1px solid #ccc;}
+  table{font-size:9pt;}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Tommy Dubé · Cossette Media · SEM Senior</div>
+  <h1>Bloc 5 — Reporting Client</h1>
+  <p>Rapport mensuel · QBR trimestriel · Auction Insights</p>
+</header>
+
+<nav class="tabs">
+  <button class="active" onclick="showTab('mensuel',this)">📊 Rapport mensuel</button>
+  <button onclick="showTab('qbr',this)">📋 QBR trimestriel</button>
+  <button onclick="showTab('auction',this)">⚔️ Auction Insights</button>
+</nav>
+
+<div class="content">
+
+<!-- ═══ PANEL 1: RAPPORT MENSUEL ════════════════════════ -->
+<div id="mensuel" class="panel active">
+
+  <div class="section">
+    <div class="section-hdr"><h2>Informations du rapport</h2></div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="form-group"><label>Client</label><input type="text" id="r-client" placeholder="Client ABC"></div>
+        <div class="form-group"><label>Mois du rapport</label>
+          <select id="r-month"><option>Janvier</option><option>Février</option><option>Mars</option><option>Avril</option><option>Mai</option><option>Juin</option><option>Juillet</option><option>Août</option><option>Septembre</option><option>Octobre</option><option>Novembre</option><option>Décembre</option></select>
+        </div>
+        <div class="form-group"><label>Année</label><input type="number" id="r-year" value="2025"></div>
+        <div class="form-group"><label>Préparé par</label><input type="text" id="r-author" value="Tommy Dubé — Cossette Media"></div>
+        <div class="form-group"><label>Compte Google Ads</label><input type="text" id="r-account" placeholder="000-000-0000"></div>
+        <div class="form-group"><label>Budget mensuel ($)</label><input type="number" id="r-budget" placeholder="5000" step="100"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><h2>Performance du mois — Données brutes</h2></div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="form-group"><label>Impressions</label><input type="number" id="r-imp" placeholder="45000"></div>
+        <div class="form-group"><label>Clics</label><input type="number" id="r-clics" placeholder="1850"></div>
+        <div class="form-group"><label>Coût réel ($)</label><input type="number" id="r-cost" step="0.01" placeholder="4820"></div>
+        <div class="form-group"><label>Conversions</label><input type="number" id="r-conv" step="0.1" placeholder="87"></div>
+        <div class="form-group"><label>Valeur conv. ($)</label><input type="number" id="r-value" step="0.01" placeholder="15200"></div>
+        <div class="form-group"><label>Imp. Share (%)</label><input type="number" id="r-is" step="0.1" placeholder="72.4"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Clics M-1</label><input type="number" id="r-clics-prev" placeholder="1720"></div>
+        <div class="form-group"><label>Coût M-1 ($)</label><input type="number" id="r-cost-prev" step="0.01" placeholder="4650"></div>
+        <div class="form-group"><label>Conv. M-1</label><input type="number" id="r-conv-prev" step="0.1" placeholder="74"></div>
+      </div>
+      <button class="btn" onclick="calcReport()">📊 Calculer le rapport</button>
+    </div>
+  </div>
+
+  <div id="report-output" style="display:none;">
+    <div class="kpi-row" id="r-kpis"></div>
+
+    <div class="section">
+      <div class="section-hdr"><h2>Tableau de performance mensuel</h2>
+        <button class="btn sec" style="font-size:10px;padding:5px 10px;" onclick="window.print()">🖨 Imprimer</button>
+      </div>
+      <div class="section-body" style="padding:0;">
+        <table id="report-table">
+          <thead><tr><th>Métrique</th><th>Ce mois</th><th>Mois précédent</th><th>Variation</th><th>Statut</th></tr></thead>
+          <tbody id="report-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-hdr"><h2>Narration automatique — Points clés à communiquer</h2></div>
+      <div class="section-body" id="report-narr"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-hdr"><h2>Recommandations du mois prochain</h2></div>
+      <div class="section-body">
+        <textarea id="r-reco" rows="5" style="font-family:'DM Sans',sans-serif;background:var(--g100);" placeholder="Entrer vos recommandations pour le mois prochain..."></textarea>
+        <p style="font-size:10px;color:var(--g500);margin-top:6px;">Ces recommandations seront incluses dans le rapport imprimé.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 2: QBR ════════════════════════════════════ -->
+<div id="qbr" class="panel">
+
+  <div class="section" style="border-left:4px solid var(--navy);">
+    <div class="section-body">
+      <strong style="font-family:'DM Mono',monospace;font-size:11px;">QBR = QUARTERLY BUSINESS REVIEW</strong><br>
+      <span style="font-size:12px;color:var(--g700);">Réunion stratégique trimestrielle avec le client. Objectif : faire le bilan Q, aligner sur les objectifs Q+1, et consolider la relation. Prévoir 60–90 minutes. Jamais de surprise négative en QBR — les mauvaises nouvelles se partagent en amont.</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><h2>Structure du QBR — Template</h2></div>
+    <div class="section-body">
+
+      <div class="section-divider">1. Ouverture (5 min)</div>
+      <div class="insight-card">
+        <div class="insight-icon">👋</div>
+        <div class="insight-body">
+          <strong>Contexte et ordre du jour</strong>
+          <p>Rappeler les objectifs fixés il y a 3 mois. Partager l'ordre du jour. Réaffirmer la relation partenariale — ce n'est pas une présentation de résultats mais une conversation stratégique.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">2. Performance du trimestre (20 min)</div>
+      <div class="insight-card">
+        <div class="insight-icon">📊</div>
+        <div class="insight-body">
+          <strong>KPI vs objectifs — Avec contexte, pas juste des chiffres</strong>
+          <p>Présenter les KPI principaux (CPA, ROAS, budget cons., conversions) versus les objectifs. Pour chaque écart, expliquer le <em>pourquoi</em> et ce qui a été fait. Contextualiser par rapport au marché et à la saisonnalité.</p>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🏆</div>
+        <div class="insight-body">
+          <strong>Les 3 grandes victoires du trimestre</strong>
+          <p>Choisir 3 initiatives qui ont fonctionné. Être précis et quantifié. Ex : "Le test A/B RSA a amélioré le CTR de +18%, générant X clics additionnels sans augmentation de budget."</p>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🔍</div>
+        <div class="insight-body">
+          <strong>Ce qui n'a pas fonctionné et les apprentissages</strong>
+          <p>Être transparent sur les tests qui ont échoué. Présenter l'apprentissage et ce qui a été ajusté. Les clients apprécient l'honnêteté et la capacité à tirer des leçons.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">3. Analyse de la concurrence (10 min)</div>
+      <div class="insight-card">
+        <div class="insight-icon">⚔️</div>
+        <div class="insight-body">
+          <strong>Auction Insights — Positionnement marché</strong>
+          <p>Partager les données Auction Insights : Impression Share par concurrent, Overlap Rate, Position Above Rate. Identifier les concurrents qui ont gagné/perdu du terrain ce trimestre.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">4. Stratégie Q+1 (20 min)</div>
+      <div class="insight-card">
+        <div class="insight-icon">🚀</div>
+        <div class="insight-body">
+          <strong>Recommandations et plan d'action</strong>
+          <p>Présenter 3–5 initiatives prioritaires pour le prochain trimestre avec impact attendu et ressources requises. Obtenir validation et budget. Chaque recommandation = hypothèse + KPI cible + délai d'évaluation.</p>
+        </div>
+      </div>
+
+      <div class="section-divider">5. Santé de la relation (5 min)</div>
+      <div class="insight-card">
+        <div class="insight-icon">🤝</div>
+        <div class="insight-body">
+          <strong>Feedback client et alignement</strong>
+          <p>Demander explicitement : "Sur une échelle de 1–10, comment évaluez-vous notre collaboration ce trimestre ?" Prendre note des irritants et des attentes. Confirmer les prochaines étapes et responsabilités.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><h2>Préparation QBR — Checklist</h2></div>
+    <div class="section-body" id="qbr-checklist">
+      <table>
+        <thead><tr><th>✓</th><th>Tâche de préparation</th><th>Délai</th><th>Statut</th></tr></thead>
+        <tbody>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Compiler les KPI trimestriels depuis Google Ads + GA4</td><td>J-5</td><td><span class="tag t-yellow">À faire</span></td></tr>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Extraire l'Auction Insights sur 90 jours</td><td>J-5</td><td><span class="tag t-yellow">À faire</span></td></tr>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Identifier les 3 victoires et les 3 apprentissages du trimestre</td><td>J-4</td><td><span class="tag t-yellow">À faire</span></td></tr>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Préparer les recommandations Q+1 avec budget estimé</td><td>J-3</td><td><span class="tag t-yellow">À faire</span></td></tr>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Créer le deck de présentation (max 15 slides)</td><td>J-2</td><td><span class="tag t-yellow">À faire</span></td></tr>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Envoyer le deck au client la veille pour lecture préalable</td><td>J-1</td><td><span class="tag t-yellow">À faire</span></td></tr>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Préparer les réponses aux objections potentielles</td><td>J-1</td><td><span class="tag t-yellow">À faire</span></td></tr>
+          <tr><td><input type="checkbox" class="qbr-check"></td><td>Confirmer les participants côté client (décideur présent ?)</td><td>J-1</td><td><span class="tag t-yellow">À faire</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><h2>KPI trimestriels — Tableau comparatif</h2></div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="form-group"><label>Client</label><input type="text" id="q-client" placeholder="Client ABC"></div>
+        <div class="form-group"><label>Trimestre actuel</label>
+          <select id="q-qtr"><option>Q1 2025</option><option>Q2 2025</option><option>Q3 2025</option><option>Q4 2025</option><option>Q1 2026</option><option>Q2 2026</option></select>
+        </div>
+        <div class="form-group"><label>Budget trimestriel ($)</label><input type="number" id="q-budget" placeholder="15000"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Conversions (ce Q)</label><input type="number" id="q-conv" placeholder="261"></div>
+        <div class="form-group"><label>Conversions (Q-1)</label><input type="number" id="q-conv-prev" placeholder="218"></div>
+        <div class="form-group"><label>Coût réel ($)</label><input type="number" id="q-cost" placeholder="14200"></div>
+        <div class="form-group"><label>Coût ($) Q-1</label><input type="number" id="q-cost-prev" placeholder="13800"></div>
+        <div class="form-group"><label>Valeur conv. ($)</label><input type="number" id="q-value" placeholder="45600"></div>
+        <div class="form-group"><label>Valeur conv. Q-1 ($)</label><input type="number" id="q-value-prev" placeholder="38200"></div>
+      </div>
+      <button class="btn" onclick="calcQBR()">📊 Calculer</button>
+      <div id="qbr-output" style="margin-top:16px;"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ PANEL 3: AUCTION INSIGHTS ═══════════════════════ -->
+<div id="auction" class="panel">
+
+  <div class="section" style="border-left:4px solid var(--navy);">
+    <div class="section-body">
+      <strong style="font-family:'DM Mono',monospace;font-size:11px;">AUCTION INSIGHTS — GUIDE DE LECTURE</strong><br>
+      <span style="font-size:12px;color:var(--g700);">Source : Google Ads → Campagnes → Rapport Statistiques aux enchères. Exporter sur 30/90 jours. Les métriques clés : <strong>Impression Share</strong> (visibilité globale), <strong>Overlap Rate</strong> (fréquence de co-présence), <strong>Position Above Rate</strong> (concurrent affiché au-dessus de vous), <strong>Top of Page Rate</strong> (% apparitions en haut), <strong>Outranking Share</strong> (% de fois où vous surpassez ce concurrent).</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><h2>Ajouter un concurrent à analyser</h2></div>
+    <div class="section-body">
+      <div class="form-row">
+        <div class="form-group"><label>Concurrent (domaine)</label><input type="text" id="ai-name" placeholder="concurrent.com"></div>
+        <div class="form-group"><label>Imp. Share (%)</label><input type="number" id="ai-is" step="0.1" placeholder="45.2"></div>
+        <div class="form-group"><label>Overlap Rate (%)</label><input type="number" id="ai-overlap" step="0.1" placeholder="38.5"></div>
+        <div class="form-group"><label>Position Above Rate (%)</label><input type="number" id="ai-above" step="0.1" placeholder="22.1" title="% de fois qu'il apparaît au-dessus de vous quand vous êtes tous les deux présents"></div>
+        <div class="form-group"><label>Top of Page Rate (%)</label><input type="number" id="ai-top" step="0.1" placeholder="67.8"></div>
+        <div class="form-group"><label>Outranking Share (%)</label><input type="number" id="ai-out" step="0.1" placeholder="55.3" title="% de fois que vous surpassez ce concurrent"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Votre Imp. Share (%)</label><input type="number" id="ai-my-is" step="0.1" placeholder="72.4"></div>
+        <div class="form-group"><label>Période</label>
+          <select id="ai-period"><option>30 jours</option><option>60 jours</option><option>90 jours</option><option>Q1 2025</option><option>Q2 2025</option></select>
+        </div>
+        <div class="form-group"><label>Notes contextuelles</label><input type="text" id="ai-notes" placeholder="Nouveau concurrent / hausse de budget observée"></div>
+      </div>
+      <button class="btn" onclick="addAI()">+ Ajouter concurrent</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><h2>Tableau Auction Insights</h2>
+      <button class="btn sec" style="font-size:10px;padding:5px 10px;" onclick="exportCSV('ai-table','auction_insights')">⬇ CSV</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table id="ai-table">
+        <thead><tr>
+          <th>Concurrent</th><th>Imp. Share</th><th>Vs vous</th>
+          <th>Overlap Rate</th><th>Position Above</th><th>Top of Page</th>
+          <th>Outranking Share</th><th>Menace</th><th>Notes</th><th></th>
+        </tr></thead>
+        <tbody id="ai-body">
+          <tr><td colspan="10" style="text-align:center;padding:24px;color:var(--g500);font-size:12px;">Aucun concurrent saisi.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-hdr"><h2>Guide d'interprétation &amp; réponses stratégiques</h2></div>
+    <div class="section-body">
+      <div class="insight-card">
+        <div class="insight-icon">📉</div>
+        <div class="insight-body">
+          <strong>Impression Share élevé chez le concurrent mais Overlap Rate bas</strong>
+          <p>Il cible des mots-clés différents. Analyser ses annonces (Transparency Center). Opportunité de cibler des termes que vous n'avez pas encore.</p>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">⚠️</div>
+        <div class="insight-body">
+          <strong>Position Above Rate &gt; 40% = signal d'alerte</strong>
+          <p>Ce concurrent vous bat souvent sur l'enchère. Vérifier votre Quality Score, votre enchère max et votre Ad Rank global. Peut nécessiter une révision de la stratégie d'enchère.</p>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">🎯</div>
+        <div class="insight-body">
+          <strong>Outranking Share &lt; 30% sur un concurrent direct</strong>
+          <p>Vous perdez l'enchère 7 fois sur 10 contre eux. Envisager d'augmenter les enchères sur vos mots-clés les plus convertissants, ou d'améliorer la pertinence de l'annonce (QS).</p>
+        </div>
+      </div>
+      <div class="insight-card">
+        <div class="insight-icon">💡</div>
+        <div class="insight-body">
+          <strong>Top of Page Rate &gt; 80% chez un concurrent</strong>
+          <p>Ils dominent la première position. Budget élevé ou Quality Score excellent. Évaluer si la bataille en position 1 est rentable — parfois position 2-3 est plus profitable (moins cher, volume similaire).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script>
+function showTab(id,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('nav.tabs button').forEach(b=>b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+function fmt(n,d=2){return isNaN(n)||n==null?'—':parseFloat(n).toFixed(d);}
+function pct(n,d=1){return isNaN(n)||n==null?'—':parseFloat(n).toFixed(d)+'%';}
+function delta(a,b){if(!a||!b||isNaN(a)||isNaN(b))return '—';const d=(b-a)/Math.abs(a)*100;return `<span class="${d>=0?'delta-pos':'delta-neg'}">${d>=0?'+':''}${d.toFixed(1)}%</span>`;}
+function statusTag(metric,val,prev){
+  if(!val||!prev||isNaN(val)||isNaN(prev))return '<span class="tag t-gray">—</span>';
+  const up=val>prev;
+  const goodWhenUp=['Clics','Conversions','ROAS','Valeur conversions','Impression Share','Outranking Share'];
+  const good=goodWhenUp.some(m=>metric.includes(m))?up:!up;
+  return good?'<span class="tag t-ok">✓ Bon</span>':'<span class="tag t-ko">↓ Attention</span>';
+}
+function exportCSV(tableId,name){
+  const t=document.getElementById(tableId);
+  let csv='';
+  for(const row of t.rows){
+    const cells=[...row.cells].slice(0,-1).map(c=>'"'+c.innerText.replace(/"/g,'""')+'"');
+    csv+=cells.join(',')+'\n';
+  }
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download=name+'_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+}
+
+// ─── RAPPORT MENSUEL ─────────────────────────────────────
+function calcReport(){
+  const imp=+document.getElementById('r-imp').value;
+  const clics=+document.getElementById('r-clics').value;
+  const cost=+document.getElementById('r-cost').value;
+  const conv=+document.getElementById('r-conv').value;
+  const value=+document.getElementById('r-value').value;
+  const is=+document.getElementById('r-is').value;
+  const budget=+document.getElementById('r-budget').value;
+  const clicsPrev=+document.getElementById('r-clics-prev').value;
+  const costPrev=+document.getElementById('r-cost-prev').value;
+  const convPrev=+document.getElementById('r-conv-prev').value;
+  const client=document.getElementById('r-client').value||'Client';
+  const month=document.getElementById('r-month').value;
+  const year=document.getElementById('r-year').value;
+
+  const ctr=imp?clics/imp*100:0;
+  const cpc=clics?cost/clics:0;
+  const cpa=conv?cost/conv:0;
+  const roas=cost?value/cost:0;
+  const budgetUsed=budget?cost/budget*100:0;
+
+  const ctrPrev=clicsPrev?clicsPrev/(imp||clics)*100:0;
+  const cpcPrev=clicsPrev&&costPrev?costPrev/clicsPrev:0;
+  const cpaPrev=convPrev&&costPrev?costPrev/convPrev:0;
+
+  // KPIs
+  const kpis=[
+    {label:'CPA',val:fmt(cpa)+'$',sub:`vs ${fmt(cpaPrev)}$ M-1`},
+    {label:'ROAS',val:fmt(roas,2)+'x',sub:'valeur/coût'},
+    {label:'Conversions',val:conv,sub:`vs ${convPrev} M-1`},
+    {label:'Budget cons.',val:pct(budgetUsed,0),sub:fmt(cost)+'$ / '+fmt(budget)+'$'},
+  ];
+  document.getElementById('r-kpis').innerHTML=kpis.map(k=>`
+    <div class="kpi"><div class="kpi-label">${k.label}</div><div class="kpi-val">${k.val}</div><div class="kpi-sub">${k.sub}</div></div>`).join('');
+
+  // Tableau
+  const rows=[
+    {m:'Clics',v:clics,p:clicsPrev,f:n=>n.toLocaleString()},
+    {m:'CTR',v:ctr,p:ctrPrev,f:n=>pct(n)},
+    {m:'CPC moyen ($)',v:cpc,p:cpcPrev,f:n=>fmt(n)+'$'},
+    {m:'Conversions',v:conv,p:convPrev,f:n=>n},
+    {m:'CPA ($)',v:cpa,p:cpaPrev,f:n=>fmt(n)+'$'},
+    {m:'ROAS',v:roas,p:0,f:n=>fmt(n,2)+'x'},
+    {m:'Impression Share',v:is,p:0,f:n=>pct(n)+'%'},
+    {m:'Coût total ($)',v:cost,p:costPrev,f:n=>fmt(n,0)+'$'},
+    {m:'Valeur conversions ($)',v:value,p:0,f:n=>n?fmt(n,0)+'$':'—'},
+  ];
+  document.getElementById('report-tbody').innerHTML=rows.map(r=>`
+    <tr><td><strong>${r.m}</strong></td><td>${r.f(r.v)}</td>
+    <td style="color:var(--g500);">${r.p?r.f(r.p):'—'}</td>
+    <td>${r.p?delta(r.p,r.v):'—'}</td>
+    <td>${r.p?statusTag(r.m,r.v,r.p):'—'}</td></tr>`).join('');
+
+  // Narration
+  const lines=[];
+  if(conv>convPrev) lines.push(`✅ <strong>${conv} conversions</strong> enregistrées, en hausse de +${((conv-convPrev)/convPrev*100).toFixed(0)}% vs le mois précédent.`);
+  else if(conv<convPrev) lines.push(`⚠️ <strong>${conv} conversions</strong> ce mois, en baisse de ${((conv-convPrev)/convPrev*100).toFixed(0)}% vs le mois précédent — nécessite analyse.`);
+  if(budget&&budgetUsed<90) lines.push(`📌 Budget sous-consommé à <strong>${pct(budgetUsed,0)}</strong> — opportunité de hausser les enchères ou d'élargir les audiences.`);
+  if(budget&&budgetUsed>100) lines.push(`⚠️ Budget dépassé à <strong>${pct(budgetUsed,0)}</strong> — réviser les plafonds de campagne.`);
+  if(cpa&&cpaPrev&&cpa<cpaPrev) lines.push(`✅ CPA en amélioration : <strong>${fmt(cpa)}$</strong> vs ${fmt(cpaPrev)}$ le mois dernier (−${((cpaPrev-cpa)/cpaPrev*100).toFixed(0)}%).`);
+  if(is&&is<65) lines.push(`🔍 Impression Share de <strong>${pct(is)}%</strong> — potentiel de croissance si budget le permet.`);
+  lines.push(`📊 ROAS du mois : <strong>${fmt(roas,2)}x</strong>${value?` pour ${fmt(value,0)}$ de valeur générée.`:'.'}`)
+
+  document.getElementById('report-narr').innerHTML=`
+    <p style="font-size:11px;color:var(--g500);font-family:'DM Mono',monospace;margin-bottom:12px;">${client} — ${month} ${year} — Préparé par Tommy Dubé, Cossette Media</p>
+    ${lines.map(l=>`<div class="narr">${l}</div>`).join('')}
+    <p style="font-size:10px;color:var(--g500);margin-top:12px;font-style:italic;">Ces points de narration sont générés automatiquement. Personnalise-les en fonction du contexte client avant envoi.</p>`;
+
+  document.getElementById('report-output').style.display='block';
+}
+
+// ─── QBR ─────────────────────────────────────────────────
+function calcQBR(){
+  const conv=+document.getElementById('q-conv').value;
+  const convP=+document.getElementById('q-conv-prev').value;
+  const cost=+document.getElementById('q-cost').value;
+  const costP=+document.getElementById('q-cost-prev').value;
+  const val=+document.getElementById('q-value').value;
+  const valP=+document.getElementById('q-value-prev').value;
+  const budget=+document.getElementById('q-budget').value;
+  const cpa=conv&&cost?cost/conv:0;
+  const cpaP=convP&&costP?costP/convP:0;
+  const roas=cost&&val?val/cost:0;
+  const roasP=costP&&valP?valP/costP:0;
+  const budgetPct=budget&&cost?cost/budget*100:0;
+  document.getElementById('qbr-output').innerHTML=`
+    <table>
+      <thead><tr><th>Métrique</th><th>Ce trimestre</th><th>Trimestre précédent</th><th>Variation</th></tr></thead>
+      <tbody>
+        <tr><td>Conversions</td><td><strong>${conv}</strong></td><td>${convP}</td><td>${delta(convP,conv)}</td></tr>
+        <tr><td>CPA ($)</td><td><strong>${fmt(cpa)}$</strong></td><td>${fmt(cpaP)}$</td><td>${delta(cpaP,cpa)}</td></tr>
+        <tr><td>ROAS</td><td><strong>${fmt(roas,2)}x</strong></td><td>${fmt(roasP,2)}x</td><td>${delta(roasP,roas)}</td></tr>
+        <tr><td>Coût total ($)</td><td><strong>${fmt(cost,0)}$</strong></td><td>${fmt(costP,0)}$</td><td>${delta(costP,cost)}</td></tr>
+        <tr><td>Valeur générée ($)</td><td><strong>${fmt(val,0)}$</strong></td><td>${fmt(valP,0)}$</td><td>${delta(valP,val)}</td></tr>
+        ${budget?`<tr><td>Budget consommé</td><td><strong>${pct(budgetPct,0)}</strong></td><td>—</td><td>—</td></tr>`:''}
+      </tbody>
+    </table>`;
+}
+// QBR checkbox update
+document.addEventListener('change',function(e){
+  if(e.target.classList.contains('qbr-check')){
+    const td=e.target.closest('tr').querySelectorAll('td')[3];
+    td.innerHTML=e.target.checked?'<span class="tag t-ok">✓ Fait</span>':'<span class="tag t-yellow">À faire</span>';
+  }
+});
+
+// ─── AUCTION INSIGHTS ────────────────────────────────────
+const aiData=[];
+function addAI(){
+  const row={
+    name:document.getElementById('ai-name').value,
+    is:+document.getElementById('ai-is').value,
+    myIs:+document.getElementById('ai-my-is').value,
+    overlap:+document.getElementById('ai-overlap').value,
+    above:+document.getElementById('ai-above').value,
+    top:+document.getElementById('ai-top').value,
+    out:+document.getElementById('ai-out').value,
+    period:document.getElementById('ai-period').value,
+    notes:document.getElementById('ai-notes').value
+  };
+  if(!row.name){alert('Renseigne le nom du concurrent.');return;}
+  aiData.push(row);
+  renderAI();
+  ['ai-name','ai-is','ai-overlap','ai-above','ai-top','ai-out','ai-notes'].forEach(id=>document.getElementById(id).value='');
+}
+function threatLevel(r){
+  const score=(r.is||0)*0.3+(r.above||0)*0.4+(r.overlap||0)*0.2+(100-(r.out||0))*0.1;
+  if(score>50)return'<span class="tag t-ko">🔴 Haute</span>';
+  if(score>25)return'<span class="tag t-yellow">🟡 Modérée</span>';
+  return'<span class="tag t-ok">🟢 Faible</span>';
+}
+function renderAI(){
+  const tbody=document.getElementById('ai-body');
+  if(!aiData.length){tbody.innerHTML='<tr><td colspan="10" style="text-align:center;padding:24px;color:var(--g500);font-size:12px;">Aucun concurrent.</td></tr>';return;}
+  const myIs=aiData[0]?.myIs||0;
+  tbody.innerHTML=aiData.map((r,i)=>`
+    <tr>
+      <td><strong>${r.name}</strong><div style="font-size:10px;color:var(--g500);">${r.period}</div></td>
+      <td style="text-align:center;"><strong>${pct(r.is)}</strong></td>
+      <td style="text-align:center;">
+        ${r.is&&r.myIs?`<span style="font-size:10px;color:${r.is>r.myIs?'#c62828':'#2e7d32'};">${r.is>r.myIs?'▲':'▼'} ${Math.abs(r.is-r.myIs).toFixed(1)}pp</span>`:'—'}
+      </td>
+      <td style="text-align:center;">${pct(r.overlap)}</td>
+      <td style="text-align:center;${r.above>40?'color:#c62828;font-weight:700;':''}">${pct(r.above)}</td>
+      <td style="text-align:center;">${pct(r.top)}</td>
+      <td style="text-align:center;${r.out>60?'color:#2e7d32;font-weight:700;':''}">${pct(r.out)}</td>
+      <td>${threatLevel(r)}</td>
+      <td style="font-size:11px;color:var(--g500);">${r.notes}</td>
+      <td><button onclick="aiData.splice(${i},1);renderAI();" style="background:none;border:none;cursor:pointer;color:var(--g500);">✕</button></td>
+    </tr>`).join('');
+}
+</script>
+</body>
+</html>
